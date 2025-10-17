@@ -1,0 +1,310 @@
+### Variables d'environnement
+@baseUrl = http://localhost:3000/api
+@contentType = application/json
+
+### 1. AUTHENTIFICATION
+
+### Inscription d'un administrateur
+# @name registerAdmin
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@ecole.com",
+  "password": "password123",
+  "role": "admin",
+  "profile": {
+    "firstName": "Jean",
+    "lastName": "Dupont",
+    "phone": "0123456789"
+  },
+  "additionalInfo": {}
+}
+
+### Inscription d'un enseignant
+# @name registerTeacher
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "professeur@ecole.com",
+  "password": "password123",
+  "role": "teacher",
+  "profile": {
+    "firstName": "Marie",
+    "lastName": "Martin",
+    "phone": "0123456788"
+  },
+  "additionalInfo": {
+    "teacherId": "TCH001",
+    "department": "Mathématiques",
+    "specialization": "Algèbre",
+    "qualifications": ["Doctorat en Mathématiques", "Agrégation"]
+  }
+}
+
+### Inscription d'un étudiant
+# @name registerStudent
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant@ecole.com",
+  "password": "password123",
+  "role": "student",
+  "profile": {
+    "firstName": "Pierre",
+    "lastName": "Durand",
+    "phone": "0123456787"
+  },
+  "additionalInfo": {
+    "studentId": "STU001",
+    "class": "Terminale A",
+    "dateOfBirth": "2005-03-15",
+    "address": {
+      "street": "123 Rue de l'École",
+      "city": "Paris",
+      "zipCode": "75001"
+    },
+    "parentInfo": {
+      "fatherName": "Paul Durand",
+      "motherName": "Sophie Durand",
+      "parentPhone": "0123456786",
+      "parentEmail": "parents.durand@email.com"
+    }
+  }
+}
+
+### Connexion d'un administrateur
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@ecole.com",
+  "password": "password123"
+}
+
+### Connexion d'un enseignant
+# @name loginTeacher
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "professeur@ecole.com",
+  "password": "password123"
+}
+
+### Connexion d'un étudiant
+# @name loginStudent
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "etudiant@ecole.com",
+  "password": "password123"
+}
+
+### Récupérer le profil de l'utilisateur connecté (Admin)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Récupérer le profil de l'utilisateur connecté (Enseignant)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginTeacher.response.body.token}}
+
+### Récupérer le profil de l'utilisateur connecté (Étudiant)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{loginStudent.response.body.token}}
+
+### 2. GESTION DES ÉTUDIANTS
+
+### Récupérer tous les étudiants (Admin)
+GET {{baseUrl}}/students
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Créer un nouvel étudiant (Admin)
+# @name createStudent
+POST {{baseUrl}}/students
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "user": "{{registerStudent.response.body.user.id}}",
+  "studentId": "STU002",
+  "class": "Première B",
+  "dateOfBirth": "2006-07-20",
+  "address": {
+    "street": "456 Avenue des Écoles",
+    "city": "Lyon",
+    "zipCode": "69001"
+  },
+  "parentInfo": {
+    "fatherName": "Marc Leroy",
+    "motherName": "Isabelle Leroy",
+    "parentPhone": "0123456790",
+    "parentEmail": "parents.leroy@email.com"
+  }
+}
+
+### Récupérer un étudiant par ID (Admin)
+GET {{baseUrl}}/students/{{createStudent.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Mettre à jour un étudiant (Admin)
+PUT {{baseUrl}}/students/{{createStudent.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "class": "Terminale A",
+  "address": {
+    "street": "456 Avenue des Écoles Modifiée",
+    "city": "Lyon",
+    "zipCode": "69002"
+  }
+}
+
+### Supprimer un étudiant (Admin)
+DELETE {{baseUrl}}/students/{{createStudent.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### 3. GESTION DES ENSEIGNANTS
+
+### Récupérer tous les enseignants (Admin)
+GET {{baseUrl}}/teachers
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Récupérer un enseignant par ID (Admin)
+GET {{baseUrl}}/teachers/{{registerTeacher.response.body.user.id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Créer un nouvel enseignant (Admin)
+# @name createTeacher
+POST {{baseUrl}}/teachers
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "user": "{{registerTeacher.response.body.user.id}}",
+  "teacherId": "TCH002",
+  "department": "Sciences Physiques",
+  "specialization": "Physique Quantique",
+  "qualifications": ["Doctorat en Physique", "Agrégation de Physique"],
+  "salary": 35000
+}
+
+### Mettre à jour un enseignant (Admin)
+PUT {{baseUrl}}/teachers/{{createTeacher.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "department": "Physique-Chimie",
+  "specialization": "Chimie Organique",
+  "salary": 36000
+}
+
+### 4. GESTION DES COURS
+
+### Récupérer tous les cours (Admin)
+GET {{baseUrl}}/courses
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Créer un nouveau cours (Admin)
+# @name createCourse
+POST {{baseUrl}}/courses
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "courseCode": "MATH101",
+  "name": "Algèbre Linéaire",
+  "description": "Introduction à l'algèbre linéaire et aux matrices",
+  "credits": 4,
+  "teacher": "{{registerTeacher.response.body.user.id}}",
+  "schedule": {
+    "day": "Lundi",
+    "startTime": "09:00",
+    "endTime": "11:00",
+    "classroom": "Salle 101"
+  },
+  "enrolledStudents": []
+}
+
+### Récupérer un cours par ID
+GET {{baseUrl}}/courses/{{createCourse.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+
+### Mettre à jour un cours (Admin)
+PUT {{baseUrl}}/courses/{{createCourse.response.body.data._id}}
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "name": "Algèbre Linéaire Avancée",
+  "description": "Cours avancé d'algèbre linéaire avec applications",
+  "credits": 5,
+  "schedule": {
+    "day": "Lundi",
+    "startTime": "10:00",
+    "endTime": "12:00",
+    "classroom": "Salle 102"
+  }
+}
+
+### Inscrire un étudiant à un cours (Admin)
+POST {{baseUrl}}/courses/{{createCourse.response.body.data._id}}/enroll
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "studentId": "{{registerStudent.response.body.user.id}}"
+}
+
+### 5. TESTS DE VALIDATION ET ERREURS
+
+### Tentative d'inscription avec email existant
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@ecole.com",
+  "password": "password123",
+  "role": "admin",
+  "profile": {
+    "firstName": "Test",
+    "lastName": "Duplicate"
+  },
+  "additionalInfo": {}
+}
+
+### Tentative de connexion avec mauvais mot de passe
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "email": "admin@ecole.com",
+  "password": "mauvaispassword"
+}
+
+### Tentative d'accès sans token
+GET {{baseUrl}}/students
+
+### Tentative d'accès avec token invalide
+GET {{baseUrl}}/students
+Authorization: Bearer token_invalide
+
+### Tentative de création sans autorisation (Étudiant)
+POST {{baseUrl}}/students
+Authorization: Bearer {{loginStudent.response.body.token}}
+Content-Type: {{contentType}}
+
+{
+  "studentId": "STU003",
+  "class": "Test Class"
+}
+
+### Récupérer un étudiant inexistant
+GET {{baseUrl}}/students/507f1f77bcf86cd799439011
+Authorization: Bearer {{loginAdmin.response.body.token}}
